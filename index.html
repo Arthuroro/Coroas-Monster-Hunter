@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Coroas MH Wilds</title>
+<meta name="claude:search" content="Rastreador de coroas de Monster Hunter Wilds e Monster Hunter World (com Iceborne) para celular, com abas para escolher o jogo. Lista os monstros grandes com ícone, nome e fraquezas, e permite marcar a coroa miniatura e a coroa grande de cada um, com contador de progresso, busca e filtros. Parecido com um checklist de colecionáveis.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1a17">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coroas MH">
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#2a2620;--mute:#7a7266;--line:#e3ddd0;--gold:#c8962b;--ok:#2f7d4f;--okbg:#e4f2e9;--hdr:#f4f1ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a17;--card:#26241f;--ink:#f1ece0;--mute:#a39b8a;--line:#38352d;--gold:#e0b04a;--ok:#6fd199;--okbg:#1f3328;--hdr:#1b1a17}}
+:root[data-theme="dark"]{--bg:#1b1a17;--card:#26241f;--ink:#f1ece0;--mute:#a39b8a;--line:#38352d;--gold:#e0b04a;--ok:#6fd199;--okbg:#1f3328;--hdr:#1b1a17}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hdr);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hdr);padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 8px;font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
+h1 small{font-size:13px;font-weight:500;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.stats{display:flex;gap:12px;font-size:12px;color:var(--mute);margin:6px 0 10px}
+input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
+.tabs{display:flex;gap:6px;margin:0 0 10px}
+.tabs button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
+.tabs button.on{background:var(--gold);border-color:var(--gold);color:#1b1a17}
+.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.chips button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px}
+.chips button.on{background:var(--gold);border-color:var(--gold);color:#1b1a17;font-weight:600}
+main{padding:10px 12px 30px;max-width:640px;margin:0 auto}
+.card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.card.full{border-color:var(--ok);background:var(--okbg)}
+.ico{flex:none;object-fit:contain;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;letter-spacing:.5px}
+.info{flex:1;min-width:0}
+.name{font-weight:600;font-size:15px}
+.weak{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.weak em{font-size:11px;font-style:normal;color:var(--mute);align-self:center;margin-right:2px}
+.weak span{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--line);color:var(--ink)}
+.crowns{display:flex;gap:6px}
+.crowns .col{display:flex;flex-direction:column;gap:4px;width:54px}
+.crowns button{width:100%;padding:6px 0;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--mute);font-size:10px;line-height:1.2}
+.crowns button b{display:block;font-size:20px;filter:grayscale(1) opacity(.45)}
+.crowns button.on{border-color:var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.crowns button.inv{height:24px;padding:0;border-width:1px;border-radius:8px;display:grid;place-items:center}
+.crowns button.inv img{height:16px;width:auto;display:block;filter:grayscale(1) opacity(.4)}
+.crowns button.inv.on{border-color:#3fa05a;background:color-mix(in srgb,#3fa05a 22%,transparent)}
+.crowns button.inv.on img{filter:none}
+.crowns button .cr{display:block;height:24px;width:auto;margin:0 auto 3px;filter:grayscale(1) opacity(.45)}
+.crowns button.on .cr{filter:none}
+.empty{text-align:center;color:var(--mute);padding:30px 0}
+#bk{margin:12px auto 0;max-width:560px;text-align:left}
+#bk textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:12px/1.4 ui-monospace,monospace;padding:8px}
+.bkb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.bkb button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:13px;text-decoration:none}
+#bkm{font-size:12px;color:var(--mute);margin-top:6px}
+footer{line-height:1.9}
+footer{text-align:center;font-size:11px;color:var(--mute);padding:0 16px 24px}
+footer button{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span id="ttl">Coroas MH Wilds</span> <small id="tot"></small></h1>
+  <div class="tabs" id="tabs"><button data-g="wilds">Wilds</button><button data-g="world">World</button></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="stats"><span id="sm"></span><span id="sg"></span><span id="si"></span></div>
+  <input type="search" id="q" placeholder="Buscar monstro…">
+  <div class="chips" id="chips">
+    <button data-f="all" class="on">Todos</button>
+    <button data-f="miss">Faltando</button>
+    <button data-f="min">Sem miniatura</button>
+    <button data-f="big">Sem grande</button>
+    <button data-f="done">Completos</button>
+    <button data-f="inv">Com investigação</button>
+  </div>
+</header>
+<main id="list"></main>
+<footer>Fraquezas conferidas em guias, mas podem ter pequenas diferenças. <button id="reset">Limpar marcações deste jogo</button><br><button id="bke">Exportar marcações</button> · <button id="bki">Importar marcações</button>
+  <div id="bk" hidden><textarea id="bkt" spellcheck="false"></textarea><div class="bkb"><button id="bkc">Copiar</button><button id="bkg">Importar</button><button id="bkx">Fechar</button></div><div id="bkm"></div></div>
+</footer>
+<script>
+const E={F:"🔥",A:"💧",G:"❄️",T:"⚡",D:"🐉"};
+const W={F:["Fogo","#d9622b"],A:["Água","#2f7fc1"],G:["Gelo","#4fb3c9"],T:["Trovão","#c9a21f"],D:["Dragão","#7a3fb0"],"?":["A confirmar","#7a7266"]};
+const WILDS=[
+["Chatacabra","GT"],["Quematrice","A"],["Lala Barina","F"],["Congalala","FG"],["Balahara","T"],
+["Doshaguma","FT"],["Uth Duna","T"],["Rompopolo","A"],["Rey Dau","AGT"],["Nerscylla","F"],
+["Hirabami","FT"],["Ajarakan","AG"],["Nu Udra","A"],["Yian Kut-Ku","AGT"],["Gypceros","FGT"],
+["Rathian","TD"],["Rathalos","TD"],["Gravios","AGD"],["Blangonga","FT"],["Mizutsune","TD"],["Lagiacrus","FGD"],["Seregios","GT"],
+["Xu Wu","G"],["Gore Magala","FTD"],["Arkveld","D"],
+["Guardian Doshaguma","FGTD"],["Guardian Rathalos","TD"],["Guardian Ebony Odogaron","A"],
+["Guardian Fulgur Anjanath","AGD"]
+];
+const WORLD=[
+["Great Jagras","F"],["Kulu-Ya-Ku","A"],["Pukei-Pukei","T"],["Barroth","F"],["Jyuratodus","T"],
+["Tobi-Kadachi","A"],["Anjanath","A"],["Rathian","D"],["Tzitzi-Ya-Ku","TG"],["Paolumu","F"],
+["Great Girros","A"],["Radobaan","D"],["Legiana","G"],["Odogaron","G"],["Rathalos","D"],
+["Diablos","G"],["Kirin","A"],["Dodogama","A"],["Lavasioth","A"],["Uragaan","A"],
+["Bazelgeuse","A"],["Vaal Hazak","F"],["Deviljho","D"],["Zinogre","G"],["Nergigante","T"],
+["Teostra","A"],["Kushala Daora","TD"],["Lunastra","A"],["Pink Rathian","D"],["Azure Rathalos","D"],["Black Diablos","G"],
+["Beotodus","F"],["Banbaro","FG"],["Viper Tobi-Kadachi","A"],["Nightshade Paolumu","F"],["Coral Pukei-Pukei","T"],
+["Barioth","F"],["Frostfang Barioth","F"],["Nargacuga","T"],["Glavenus","A"],["Tigrex","AD"],["Brachydios","A"],["Raging Brachydios","A"],
+["Shrieking Legiana","G"],["Fulgur Anjanath","G"],["Acidic Glavenus","G"],["Ebony Odogaron","A"],["Velkhana","F"],
+["Seething Bazelgeuse","A"],["Blackveil Vaal Hazak","F"],["Namielle","F"],["Savage Deviljho","D"],["Ruiner Nergigante","T"],
+["Yian Garuga","AG"],["Scarred Yian Garuga","A"],["Brute Tigrex","A"],["Gold Rathian","D"],["Silver Rathalos","D"],
+["Stygian Zinogre","G"],["Rajang","G"],["Furious Rajang","G"]
+];
+const G={wilds:{M:WILDS,key:"coroas-mhwilds-v1",name:"Wilds"},world:{M:WORLD,key:"coroas-mhworld-v1",name:"World"}};
+const CS="icons/crown-mini.webp",CG="icons/crown-grande.webp";
+const INV="icons/investigacao.webp";
+const IMGW={"Acidic Glavenus": "icons/world/acidic-glavenus.webp", "Banbaro": "icons/world/banbaro.webp", "Barioth": "icons/world/barioth.webp", "Beotodus": "icons/world/beotodus.webp", "Brachydios": "icons/world/brachydios.webp", "Brute Tigrex": "icons/world/brute-tigrex.webp", "Coral Pukei-Pukei": "icons/world/coral-pukei-pukei.webp", "Ebony Odogaron": "icons/world/ebony-odogaron.webp", "Frostfang Barioth": "icons/world/frostfang-barioth.webp", "Fulgur Anjanath": "icons/world/fulgur-anjanath.webp", "Furious Rajang": "icons/world/furious-rajang.webp", "Glavenus": "icons/world/glavenus.webp", "Gold Rathian": "icons/world/gold-rathian.webp", "Namielle": "icons/world/namielle.webp", "Nargacuga": "icons/world/nargacuga.webp", "Nightshade Paolumu": "icons/world/nightshade-paolumu.webp", "Raging Brachydios": "icons/world/raging-brachydios.webp", "Rajang": "icons/world/rajang.webp", "Ruiner Nergigante": "icons/world/ruiner-nergigante.webp", "Savage Deviljho": "icons/world/savage-deviljho.webp", "Scarred Yian Garuga": "icons/world/scarred-yian-garuga.webp", "Seething Bazelgeuse": "icons/world/seething-bazelgeuse.webp", "Shrieking Legiana": "icons/world/shrieking-legiana.webp", "Silver Rathalos": "icons/world/silver-rathalos.webp", "Stygian Zinogre": "icons/world/stygian-zinogre.webp", "Tigrex": "icons/world/tigrex.webp", "Velkhana": "icons/world/velkhana.webp", "Viper Tobi-Kadachi": "icons/world/viper-tobi-kadachi.webp", "Yian Garuga": "icons/world/yian-garuga.webp", "Zinogre": "icons/world/zinogre.webp", "Anjanath": "icons/world/anjanath.webp", "Azure Rathalos": "icons/world/azure-rathalos.webp", "Barroth": "icons/world/barroth.webp", "Bazelgeuse": "icons/world/bazelgeuse.webp", "Black Diablos": "icons/world/black-diablos.webp", "Deviljho": "icons/world/deviljho.webp", "Diablos": "icons/world/diablos.webp", "Dodogama": "icons/world/dodogama.webp", "Great Girros": "icons/world/great-girros.webp", "Great Jagras": "icons/world/great-jagras.webp", "Jyuratodus": "icons/world/jyuratodus.webp", "Kirin": "icons/world/kirin.webp", "Kulu-Ya-Ku": "icons/world/kulu-ya-ku.webp", "Kushala Daora": "icons/world/kushala-daora.webp", "Lavasioth": "icons/world/lavasioth.webp", "Legiana": "icons/world/legiana.webp", "Lunastra": "icons/world/lunastra.webp", "Nergigante": "icons/world/nergigante.webp", "Odogaron": "icons/world/odogaron.webp", "Paolumu": "icons/world/paolumu.webp", "Pink Rathian": "icons/world/pink-rathian.webp", "Pukei-Pukei": "icons/world/pukei-pukei.webp", "Radobaan": "icons/world/radobaan.webp", "Rathalos": "icons/world/rathalos.webp", "Teostra": "icons/world/teostra.webp", "Tobi-Kadachi": "icons/world/tobi-kadachi.webp", "Tzitzi-Ya-Ku": "icons/world/tzitzi-ya-ku.webp", "Uragaan": "icons/world/uragaan.webp", "Vaal Hazak": "icons/world/vaal-hazak.webp"};
+const IMX=()=>game==="wilds"?IMG:IMGW;
+const IMG={"Lagiacrus": "icons/wilds/lagiacrus.webp", "Seregios": "icons/wilds/seregios.webp", "Chatacabra": "icons/wilds/chatacabra.webp", "Quematrice": "icons/wilds/quematrice.webp", "Lala Barina": "icons/wilds/lala-barina.webp", "Congalala": "icons/wilds/congalala.webp", "Balahara": "icons/wilds/balahara.webp", "Doshaguma": "icons/wilds/doshaguma.webp", "Uth Duna": "icons/wilds/uth-duna.webp", "Rompopolo": "icons/wilds/rompopolo.webp", "Rey Dau": "icons/wilds/rey-dau.webp", "Nerscylla": "icons/wilds/nerscylla.webp", "Hirabami": "icons/wilds/hirabami.webp", "Ajarakan": "icons/wilds/ajarakan.webp", "Nu Udra": "icons/wilds/nu-udra.webp", "Yian Kut-Ku": "icons/wilds/yian-kut-ku.webp", "Gypceros": "icons/wilds/gypceros.webp", "Rathian": "icons/wilds/rathian.webp", "Rathalos": "icons/wilds/rathalos.webp", "Gravios": "icons/wilds/gravios.webp", "Blangonga": "icons/wilds/blangonga.webp", "Mizutsune": "icons/wilds/mizutsune.webp", "Xu Wu": "icons/wilds/xu-wu.webp", "Gore Magala": "icons/wilds/gore-magala.webp", "Arkveld": "icons/wilds/arkveld.webp", "Guardian Doshaguma": "icons/wilds/guardian-doshaguma.webp", "Guardian Rathalos": "icons/wilds/guardian-rathalos.webp", "Guardian Ebony Odogaron": "icons/wilds/guardian-ebony-odogaron.webp", "Guardian Fulgur Anjanath": "icons/wilds/guardian-fulgur-anjanath.webp"};
+let game="wilds";try{if(localStorage.getItem("coroas-game")==="world")game="world"}catch(e){}
+let M,KEY,S;
+function load(){M=G[game].M;KEY=G[game].key;try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}for(const n in S){const v=S[n];if(v&&v.i){if(v.i==="m")v.im=true;if(v.i==="g")v.ig=true;delete v.i}}}
+load();
+let flt="all",qry="";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ini=n=>n.replace("Guardian","G.").split(/[\s-]+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+function render(){
+  const L=document.getElementById("list");L.innerHTML="";
+  let nm=0,ng=0,ni=0,shown=0;
+  M.forEach(([n,w])=>{
+    const s=S[n]||{};if(s.m)nm++;if(s.g)ng++;if(s.im)ni++;if(s.ig)ni++;
+    const txt=n.toLowerCase().includes(qry);
+    const ok=flt==="all"||(flt==="miss"&&!(s.m&&s.g))||(flt==="min"&&!s.m)||(flt==="big"&&!s.g)||(flt==="done"&&s.m&&s.g)||(flt==="inv"&&(s.im||s.ig));
+    if(!txt||!ok)return;shown++;
+    const c=document.createElement("div");c.className="card"+(s.m&&s.g?" full":"");
+    const col=W[w[0]][1];
+    c.innerHTML=`${IMX()[n]?`<img class="ico" src="${IMX()[n]}" alt="${n}">`:`<div class="ico" style="background:${col}">${ini(n)}</div>`}
+    <div class="info"><div class="name">${n}</div><div class="weak"><em>Fraqueza:</em>${[...w].map(k=>`<span>${E[k]||""} ${W[k][0]}</span>`).join("")}</div></div>
+    <div class="crowns"><div class="col"><button data-k="m" class="${s.m?"on":""}"><img class="cr" src="${CS}" alt="">Mini</button><button data-k="im" class="inv ${s.im?"on":""}" aria-label="Investigação de coroa miniatura" title="Investigação de coroa miniatura"><img src="${INV}" alt=""></button></div><div class="col"><button data-k="g" class="${s.g?"on":""}"><img class="cr" src="${CG}" alt="">Grande</button><button data-k="ig" class="inv ${s.ig?"on":""}" aria-label="Investigação de coroa grande" title="Investigação de coroa grande"><img src="${INV}" alt=""></button></div></div>`;
+    c.querySelectorAll("button").forEach(b=>b.onclick=()=>{S[n]=S[n]||{};const k=b.dataset.k;S[n][k]=!S[n][k];save();render()});
+    L.appendChild(c);
+  });
+  if(!shown)L.innerHTML='<div class="empty">Nenhum monstro encontrado.</div>';
+  const t=M.length*2,d=nm+ng;
+  document.getElementById("tot").textContent=d+"/"+t;
+  document.getElementById("ttl").textContent="Coroas MH "+G[game].name;document.title="Coroas MH "+G[game].name;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.g===game));
+  document.getElementById("fill").style.width=(d/t*100)+"%";
+  document.getElementById("sm").textContent="Miniaturas: "+nm+"/"+M.length;
+  document.getElementById("sg").textContent="Grandes: "+ng+"/"+M.length;document.getElementById("si").textContent="Investigações: "+ni;
+}
+document.getElementById("q").oninput=e=>{qry=e.target.value.trim().toLowerCase();render()};
+document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{flt=b.dataset.f;document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on",x===b));render()});
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{game=b.dataset.g;try{localStorage.setItem("coroas-game",game)}catch(e){}load();window.scrollTo(0,0);render()});
+let armed=false;
+document.getElementById("reset").onclick=e=>{
+  if(!armed){armed=true;e.target.textContent="Toque de novo para confirmar";setTimeout(()=>{armed=false;e.target.textContent="Limpar marcações deste jogo"},3000);return}
+  S={};save();armed=false;e.target.textContent="Limpar marcações deste jogo";render();
+};
+const $=id=>document.getElementById(id);
+const KEYS=["coroas-mhwilds-v1","coroas-mhworld-v1"];
+const bm=t=>{$("bkm").textContent=t};
+$("bke").onclick=()=>{const o={app:"coroas-mh",v:1};KEYS.forEach(k=>{try{o[k]=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){o[k]={}}});
+  $("bk").hidden=false;$("bkg").hidden=true;const t=$("bkt");t.value=JSON.stringify(o);t.focus();t.select();bm("Toque em Copiar e guarde o texto (notas, mensagem para você mesmo etc.).")};
+$("bki").onclick=()=>{$("bk").hidden=false;$("bkg").hidden=false;const t=$("bkt");t.value="";t.focus();bm("Cole aqui o texto exportado e toque em Importar. Isso substitui as marcações atuais dos dois jogos.")};
+$("bkc").onclick=()=>{const t=$("bkt");t.select();const ok=()=>bm("Texto copiado.");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok,()=>{try{document.execCommand("copy");ok()}catch(e){bm("Não foi possível copiar sozinho. Selecione o texto e copie manualmente.")}});
+  else{try{document.execCommand("copy");ok()}catch(e){bm("Selecione o texto e copie manualmente.")}}};
+$("bkg").onclick=()=>{try{const o=JSON.parse($("bkt").value.trim());if(!o||o.app!=="coroas-mh")throw 0;
+  KEYS.forEach(k=>{if(o[k]&&typeof o[k]==="object")localStorage.setItem(k,JSON.stringify(o[k]))});load();render();bm("Marcações importadas.")}catch(e){bm("Texto inválido. Cole exatamente o que foi exportado.")}};
+$("bkx").onclick=()=>{$("bk").hidden=true;$("bkt").value=""};
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

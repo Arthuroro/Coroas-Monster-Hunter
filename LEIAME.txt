@@ -1,0 +1,10 @@
+COROAS MH - passo a passo (GitHub Pages)
+
+1. Crie uma conta gratuita em github.com e clique em "New repository". Nome sugerido: coroas-mh. Deixe como Public.
+2. Dentro do repositório, clique em "uploading an existing file" e arraste TODO o conteúdo desta pasta (index.html, manifest.webmanifest, sw.js e a pasta icons). Clique em "Commit changes".
+3. Vá em Settings > Pages. Em "Branch", escolha main e a pasta /(root). Salve.
+4. Espere 1 a 2 minutos. O link será https://SEU-USUARIO.github.io/coroas-mh/
+5. Abra o link no celular. Android (Chrome): menu ⋮ > "Instalar app". iPhone (Safari): Compartilhar > "Adicionar à Tela de Início".
+
+Para atualizar depois: envie os arquivos novos para o repositório e troque o número em sw.js (const V="coroas-mh-v1" -> v2).
+Backup: no rodapé do app há "Exportar marcações" e "Importar marcações".
